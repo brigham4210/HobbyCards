@@ -14,6 +14,8 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material3.Button
@@ -151,6 +153,9 @@ fun CardDialog(
     var email by remember { mutableStateOf(card?.email ?: "") }
     var phone by remember { mutableStateOf(card?.phone ?: "") }
     var customContacts by remember { mutableStateOf(card?.customContacts ?: emptyList()) }
+    
+    var isAddingContact by remember { mutableStateOf(false) }
+    var newContactLabel by remember { mutableStateOf("") }
 
     Dialog(onDismissRequest = onDismiss) {
         Surface(
@@ -201,28 +206,16 @@ fun CardDialog(
                         verticalAlignment = Alignment.CenterVertically,
                         modifier = Modifier.fillMaxWidth()
                     ) {
-                        Column(modifier = Modifier.weight(1f)) {
-                            OutlinedTextField(
-                                value = contact.label,
-                                onValueChange = { newLabel ->
-                                    customContacts = customContacts.toMutableList().apply {
-                                        this[index] = contact.copy(label = newLabel)
-                                    }
-                                },
-                                label = { Text("Label") },
-                                modifier = Modifier.fillMaxWidth()
-                            )
-                            OutlinedTextField(
-                                value = contact.value,
-                                onValueChange = { newValue ->
-                                    customContacts = customContacts.toMutableList().apply {
-                                        this[index] = contact.copy(value = newValue)
-                                    }
-                                },
-                                label = { Text("Value") },
-                                modifier = Modifier.fillMaxWidth()
-                            )
-                        }
+                        OutlinedTextField(
+                            value = contact.value,
+                            onValueChange = { newValue ->
+                                customContacts = customContacts.toMutableList().apply {
+                                    this[index] = contact.copy(value = newValue)
+                                }
+                            },
+                            label = { Text(contact.label) },
+                            modifier = Modifier.weight(1f)
+                        )
                         IconButton(onClick = {
                             customContacts = customContacts.toMutableList().apply { removeAt(index) }
                         }) {
@@ -231,13 +224,42 @@ fun CardDialog(
                     }
                 }
 
-                Button(
-                    onClick = {
-                        customContacts = customContacts + CustomContact(label = "", value = "")
-                    },
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Text("Add Custom Contact")
+                if (isAddingContact) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        OutlinedTextField(
+                            value = newContactLabel,
+                            onValueChange = { newContactLabel = it },
+                            label = { Text("Label (e.g. LinkIn, Instagram...)") },
+                            modifier = Modifier.weight(1f),
+                            singleLine = true
+                        )
+                        IconButton(onClick = {
+                            if (newContactLabel.isNotBlank()) {
+                                customContacts = customContacts + CustomContact(label = newContactLabel, value = "")
+                                newContactLabel = ""
+                                isAddingContact = false
+                            }
+                        }) {
+                            Icon(Icons.Default.Check, contentDescription = "Confirm")
+                        }
+                        IconButton(onClick = {
+                            newContactLabel = ""
+                            isAddingContact = false
+                        }) {
+                            Icon(Icons.Default.Close, contentDescription = "Cancel")
+                        }
+                    }
+                } else {
+                    Button(
+                        onClick = { isAddingContact = true },
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Text("Add Custom Contact")
+                    }
                 }
 
                 Row(
