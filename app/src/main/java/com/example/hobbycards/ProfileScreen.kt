@@ -17,7 +17,6 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material3.Button
-import androidx.compose.material3.Card as MaterialCard
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -37,6 +36,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import java.util.UUID
+import androidx.compose.material3.Card as MaterialCard
 
 @Composable
 fun ProfileScreen(
@@ -67,7 +67,7 @@ fun ProfileScreen(
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            items(cards) { card ->
+            items(cards, key = { it.id }) { card ->
                 CardItem(
                     card = card,
                     onEdit = {
@@ -108,6 +108,19 @@ fun CardItem(
         Column(modifier = Modifier.padding(16.dp)) {
             Text(text = card.name, style = MaterialTheme.typography.titleMedium)
             Text(text = card.title, style = MaterialTheme.typography.bodyMedium)
+            
+            if (card.email.isNotBlank()) {
+                Text(text = "Email: ${card.email}", style = MaterialTheme.typography.bodySmall)
+            }
+            if (card.phone.isNotBlank()) {
+                Text(text = "Phone: ${card.phone}", style = MaterialTheme.typography.bodySmall)
+            }
+            card.customContacts.forEach { contact ->
+                if (contact.label.isNotBlank() && contact.value.isNotBlank()) {
+                    Text(text = "${contact.label}: ${contact.value}", style = MaterialTheme.typography.bodySmall)
+                }
+            }
+
             Spacer(modifier = Modifier.height(8.dp))
             Row(
                 modifier = Modifier.fillMaxWidth(),
