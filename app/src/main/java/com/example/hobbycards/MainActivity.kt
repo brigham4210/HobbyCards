@@ -17,7 +17,9 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteScaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -42,6 +44,7 @@ class MainActivity : ComponentActivity() {
 @Composable
 fun HobbyCardsApp() {
     var currentDestination by rememberSaveable { mutableStateOf(AppDestinations.HOME) }
+    val cards = remember { mutableStateListOf<Card>() }
 
     NavigationSuiteScaffold(
         navigationSuiteItems = {
@@ -61,10 +64,28 @@ fun HobbyCardsApp() {
         }
     ) {
         Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
-            Greeting(
-                name = "Android",
-                modifier = Modifier.padding(innerPadding)
-            )
+            when (currentDestination) {
+                AppDestinations.PROFILE -> {
+                    ProfileScreen(
+                        cards = cards,
+                        onAddCard = { cards.add(it) },
+                        onUpdateCard = { updatedCard ->
+                            val index = cards.indexOfFirst { it.id == updatedCard.id }
+                            if (index != -1) {
+                                cards[index] = updatedCard
+                            }
+                        },
+                        onDeleteCard = { cards.remove(it) },
+                        modifier = Modifier.padding(innerPadding)
+                    )
+                }
+                else -> {
+                    Greeting(
+                        name = currentDestination.label,
+                        modifier = Modifier.padding(innerPadding)
+                    )
+                }
+            }
         }
     }
 }
