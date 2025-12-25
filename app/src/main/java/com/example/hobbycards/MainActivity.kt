@@ -16,35 +16,42 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteScaffold
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.tooling.preview.PreviewScreenSizes
+import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.hobbycards.ui.theme.HobbyCardsTheme
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        val database = AppDatabase.getDatabase(this)
+        val viewModelFactory = CardViewModelFactory(database.cardDao())
+
         setContent {
             HobbyCardsTheme {
-                HobbyCardsApp()
+                HobbyCardsApp(viewModelFactory)
             }
         }
     }
 }
 
-@PreviewScreenSizes
 @Composable
-fun HobbyCardsApp() {
+fun HobbyCardsApp(
+    viewModelFactory: CardViewModelFactory = CardViewModelFactory(
+        AppDatabase.getDatabase(androidx.compose.ui.platform.LocalContext.current).cardDao()
+    )
+) {
     var currentDestination by rememberSaveable { mutableStateOf(AppDestinations.HOME) }
-    val cards = remember { mutableStateListOf<Card>() }
+    
+    val viewModel: CardViewModel = viewModel(factory = viewModelFactory)
+    val cards by viewModel.cards.collectAsState()
 
     NavigationSuiteScaffold(
         navigationSuiteItems = {
@@ -68,14 +75,9 @@ fun HobbyCardsApp() {
                 AppDestinations.PROFILE -> {
                     ProfileScreen(
                         cards = cards,
-                        onAddCard = { cards.add(it) },
-                        onUpdateCard = { updatedCard ->
-                            val index = cards.indexOfFirst { it.id == updatedCard.id }
-                            if (index != -1) {
-                                cards[index] = updatedCard
-                            }
-                        },
-                        onDeleteCard = { cards.remove(it) },
+                        onAddCard = { viewModel.addCard(it) },
+                        onUpdateCard = { viewModel.updateCard(it) },
+                        onDeleteCard = { viewModel.deleteCard(it) },
                         modifier = Modifier.padding(innerPadding)
                     )
                 }
