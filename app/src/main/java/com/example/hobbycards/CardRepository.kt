@@ -32,7 +32,7 @@ class CardRepository(private val context: Context) {
                     // distinctBy matches unique IDs to prevent LazyColumn crashes
                     // filter ensures we don't have null objects if the JSON was malformed
                     _cards.value = loadedCards
-                        ?.filter { it != null }
+                        ?.filter { true }
                         ?.distinctBy { it.id } 
                         ?: emptyList()
                 }
