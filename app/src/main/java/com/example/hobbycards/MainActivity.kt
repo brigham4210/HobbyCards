@@ -29,7 +29,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.hobbycards.ui.theme.HobbyCardsTheme
-import com.google.gson.Gson
+import com.google.gson.GsonBuilder
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -108,8 +108,29 @@ fun HobbyCardsApp(
 }
 
 private fun shareCard(context: Context, card: Card) {
-    val gson = Gson()
-    val shareText = gson.toJson(card)
+    val contactInfo = mutableMapOf<String, String>()
+    if (card.phone.isNotBlank()) {
+        contactInfo["phone"] = card.phone
+    }
+    if (card.email.isNotBlank()) {
+        contactInfo["email"] = card.email
+    }
+    card.customContacts.forEach {
+        if (it.label.isNotBlank() && it.value.isNotBlank()) {
+            contactInfo[it.label.trim()] = it.value
+        }
+    }
+
+    val exportData = mapOf(
+        "Contacts" to listOf(contactInfo),
+        "id" to card.id,
+        "isFavorite" to card.isFavorite,
+        "name" to card.name,
+        "title" to card.title
+    )
+
+    val gson = GsonBuilder().setPrettyPrinting().create()
+    val shareText = gson.toJson(exportData)
 
     val sendIntent = Intent().apply {
         action = Intent.ACTION_SEND
