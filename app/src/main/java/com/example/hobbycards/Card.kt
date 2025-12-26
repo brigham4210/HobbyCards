@@ -13,7 +13,6 @@ data class Card(
 )
 
 data class CustomContact(
-    val id: String = UUID.randomUUID().toString(),
     val label: String,
     val value: String
 )
