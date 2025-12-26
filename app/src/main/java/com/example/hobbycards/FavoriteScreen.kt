@@ -19,6 +19,7 @@ fun FavoriteScreen(
     cards: List<Card>,
     onUpdateCard: (Card) -> Unit,
     onDeleteCard: (Card) -> Unit,
+    onShareCard: (Card) -> Unit,
     modifier: Modifier = Modifier
 ) {
     var showDialog by remember { mutableStateOf(false) }
@@ -44,7 +45,8 @@ fun FavoriteScreen(
                     onDelete = { onDeleteCard(card) },
                     onToggleFavorite = {
                         onUpdateCard(card.copy(isFavorite = !card.isFavorite))
-                    }
+                    },
+                    onShare = { onShareCard(card) }
                 )
             }
         }

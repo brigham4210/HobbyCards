@@ -18,6 +18,7 @@ import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.FavoriteBorder
+import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card as MaterialCard
 import androidx.compose.material3.FloatingActionButton
@@ -47,6 +48,7 @@ fun ProfileScreen(
     onAddCard: (Card) -> Unit,
     onUpdateCard: (Card) -> Unit,
     onDeleteCard: (Card) -> Unit,
+    onShareCard: (Card) -> Unit,
     modifier: Modifier = Modifier,
     showAddButton: Boolean = true
 ) {
@@ -83,7 +85,8 @@ fun ProfileScreen(
                     onDelete = { onDeleteCard(card) },
                     onToggleFavorite = {
                         onUpdateCard(card.copy(isFavorite = !card.isFavorite))
-                    }
+                    },
+                    onShare = { onShareCard(card) }
                 )
             }
         }
@@ -110,7 +113,8 @@ fun CardItem(
     card: Card,
     onEdit: () -> Unit,
     onDelete: () -> Unit,
-    onToggleFavorite: () -> Unit
+    onToggleFavorite: () -> Unit,
+    onShare: () -> Unit
 ) {
     MaterialCard(
         modifier = Modifier.fillMaxWidth()
@@ -144,6 +148,9 @@ fun CardItem(
                         imageVector = if (card.isFavorite) Icons.Default.Favorite else Icons.Default.FavoriteBorder,
                         contentDescription = if (card.isFavorite) "Remove from favorites" else "Add to favorites"
                     )
+                }
+                IconButton(onClick = onShare) {
+                    Icon(Icons.Default.Share, contentDescription = "Share")
                 }
                 IconButton(onClick = onEdit) {
                     Icon(Icons.Default.Edit, contentDescription = "Edit")

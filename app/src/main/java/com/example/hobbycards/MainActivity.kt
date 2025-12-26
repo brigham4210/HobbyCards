@@ -1,5 +1,7 @@
 package com.example.hobbycards
 
+import android.content.Context
+import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -53,6 +55,7 @@ fun HobbyCardsApp(
     
     val viewModel: CardViewModel = viewModel(factory = viewModelFactory)
     val cards by viewModel.cards.collectAsState()
+    val context = LocalContext.current
 
     NavigationSuiteScaffold(
         navigationSuiteItems = {
@@ -79,6 +82,7 @@ fun HobbyCardsApp(
                         onAddCard = { viewModel.addCard(it) },
                         onUpdateCard = { viewModel.updateCard(it) },
                         onDeleteCard = { viewModel.deleteCard(it) },
+                        onShareCard = { shareCard(context, it) },
                         modifier = Modifier.padding(innerPadding)
                     )
                 }
@@ -87,6 +91,7 @@ fun HobbyCardsApp(
                         cards = cards.filter { it.isFavorite },
                         onUpdateCard = { viewModel.updateCard(it) },
                         onDeleteCard = { viewModel.deleteCard(it) },
+                        onShareCard = { shareCard(context, it) },
                         modifier = Modifier.padding(innerPadding)
                     )
                 }
@@ -99,6 +104,28 @@ fun HobbyCardsApp(
             }
         }
     }
+}
+
+private fun shareCard(context: Context, card: Card) {
+    val shareText = buildString {
+        appendLine("Name: ${card.name}")
+        appendLine("Title: ${card.title}")
+        if (card.email.isNotBlank()) appendLine("Email: ${card.email}")
+        if (card.phone.isNotBlank()) appendLine("Phone: ${card.phone}")
+        card.customContacts.forEach {
+            if (it.label.isNotBlank() && it.value.isNotBlank()) {
+                appendLine("${it.label}: ${it.value}")
+            }
+        }
+    }
+
+    val sendIntent = Intent().apply {
+        action = Intent.ACTION_SEND
+        putExtra(Intent.EXTRA_TEXT, shareText)
+        type = "text/plain"
+    }
+    val shareIntent = Intent.createChooser(sendIntent, "Share Card")
+    context.startActivity(shareIntent)
 }
 
 enum class AppDestinations(
