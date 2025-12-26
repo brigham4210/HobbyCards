@@ -124,7 +124,6 @@ private fun shareCard(context: Context, card: Card) {
     val exportData = mapOf(
         "Contacts" to listOf(contactInfo),
         "id" to card.id,
-        "isFavorite" to card.isFavorite,
         "name" to card.name,
         "title" to card.title
     )
