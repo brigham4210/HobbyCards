@@ -29,10 +29,16 @@ class CardRepository(private val context: Context) {
                 FileReader(file).use { reader ->
                     val type = object : TypeToken<List<Card>>() {}.type
                     val loadedCards: List<Card>? = gson.fromJson(reader, type)
-                    _cards.value = loadedCards ?: emptyList()
+                    // distinctBy matches unique IDs to prevent LazyColumn crashes
+                    // filter ensures we don't have null objects if the JSON was malformed
+                    _cards.value = loadedCards
+                        ?.filter { it != null }
+                        ?.distinctBy { it.id } 
+                        ?: emptyList()
                 }
             } catch (e: Exception) {
                 e.printStackTrace()
+                // If the file is corrupted, start with an empty list
                 _cards.value = emptyList()
             }
         } else {
@@ -56,8 +62,10 @@ class CardRepository(private val context: Context) {
     suspend fun addCard(card: Card) {
         val currentList = _cards.value.toMutableList()
         currentList.add(card)
-        _cards.value = currentList
-        saveCards(currentList)
+        // Ensure we don't introduce duplicates when adding
+        val uniqueList = currentList.distinctBy { it.id }
+        _cards.value = uniqueList
+        saveCards(uniqueList)
     }
 
     suspend fun updateCard(card: Card) {
