@@ -3,10 +3,8 @@ package com.example.hobbycards
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -18,6 +16,8 @@ import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card as MaterialCard
 import androidx.compose.material3.FloatingActionButton
@@ -47,18 +47,21 @@ fun ProfileScreen(
     onAddCard: (Card) -> Unit,
     onUpdateCard: (Card) -> Unit,
     onDeleteCard: (Card) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    showAddButton: Boolean = true
 ) {
     var showDialog by remember { mutableStateOf(false) }
     var cardToEdit by remember { mutableStateOf<Card?>(null) }
 
     Scaffold(
         floatingActionButton = {
-            FloatingActionButton(onClick = {
-                cardToEdit = null
-                showDialog = true
-            }) {
-                Icon(Icons.Default.Add, contentDescription = "Add Card")
+            if (showAddButton) {
+                FloatingActionButton(onClick = {
+                    cardToEdit = null
+                    showDialog = true
+                }) {
+                    Icon(Icons.Default.Add, contentDescription = "Add Card")
+                }
             }
         },
         modifier = modifier
@@ -77,7 +80,10 @@ fun ProfileScreen(
                         cardToEdit = card
                         showDialog = true
                     },
-                    onDelete = { onDeleteCard(card) }
+                    onDelete = { onDeleteCard(card) },
+                    onToggleFavorite = {
+                        onUpdateCard(card.copy(isFavorite = !card.isFavorite))
+                    }
                 )
             }
         }
@@ -103,7 +109,8 @@ fun ProfileScreen(
 fun CardItem(
     card: Card,
     onEdit: () -> Unit,
-    onDelete: () -> Unit
+    onDelete: () -> Unit,
+    onToggleFavorite: () -> Unit
 ) {
     MaterialCard(
         modifier = Modifier.fillMaxWidth()
@@ -132,6 +139,12 @@ fun CardItem(
             }
             
             Column {
+                IconButton(onClick = onToggleFavorite) {
+                    Icon(
+                        imageVector = if (card.isFavorite) Icons.Default.Favorite else Icons.Default.FavoriteBorder,
+                        contentDescription = if (card.isFavorite) "Remove from favorites" else "Add to favorites"
+                    )
+                }
                 IconButton(onClick = onEdit) {
                     Icon(Icons.Default.Edit, contentDescription = "Edit")
                 }
@@ -279,7 +292,8 @@ fun CardDialog(
                                 title = title,
                                 email = email,
                                 phone = phone,
-                                customContacts = customContacts
+                                customContacts = customContacts,
+                                isFavorite = card?.isFavorite ?: false
                             )
                         )
                     }) { Text("Save") }

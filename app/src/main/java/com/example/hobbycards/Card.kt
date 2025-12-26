@@ -8,7 +8,8 @@ data class Card(
     val title: String,
     val email: String,
     val phone: String,
-    val customContacts: List<CustomContact> = emptyList()
+    val customContacts: List<CustomContact> = emptyList(),
+    val isFavorite: Boolean = false
 )
 
 data class CustomContact(

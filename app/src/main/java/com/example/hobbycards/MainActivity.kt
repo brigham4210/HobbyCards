@@ -82,6 +82,14 @@ fun HobbyCardsApp(
                         modifier = Modifier.padding(innerPadding)
                     )
                 }
+                AppDestinations.FAVORITES -> {
+                    FavoriteScreen(
+                        cards = cards.filter { it.isFavorite },
+                        onUpdateCard = { viewModel.updateCard(it) },
+                        onDeleteCard = { viewModel.deleteCard(it) },
+                        modifier = Modifier.padding(innerPadding)
+                    )
+                }
                 else -> {
                     Greeting(
                         name = currentDestination.label,
