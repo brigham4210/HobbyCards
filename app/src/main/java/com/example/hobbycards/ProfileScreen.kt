@@ -83,15 +83,19 @@ fun ProfileScreen(
             items(cards, key = { it.id }) { card ->
                 CardItem(
                     card = card,
-                    onEdit = {
-                        cardToEdit = card
-                        showDialog = true
-                    },
+                    onEdit = if (!card.isFriend) {
+                        {
+                            cardToEdit = card
+                            showDialog = true
+                        }
+                    } else null,
                     onDelete = { onDeleteCard(card) },
                     onToggleFavorite = {
                         onUpdateCard(card.copy(isFavorite = !card.isFavorite))
                     },
-                    onShare = { cardToShowQR = card }
+                    onShare = if (!card.isFriend) {
+                        { cardToShowQR = card }
+                    } else null
                 )
             }
         }
@@ -192,10 +196,10 @@ fun QRCodeDialog(
 @Composable
 fun CardItem(
     card: Card,
-    onEdit: () -> Unit,
+    onEdit: (() -> Unit)?,
     onDelete: () -> Unit,
     onToggleFavorite: () -> Unit,
-    onShare: () -> Unit
+    onShare: (() -> Unit)?
 ) {
     MaterialCard(
         modifier = Modifier.fillMaxWidth()
@@ -230,11 +234,15 @@ fun CardItem(
                         contentDescription = if (card.isFavorite) "Remove from favorites" else "Add to favorites"
                     )
                 }
-                IconButton(onClick = onShare) {
-                    Icon(Icons.Default.Share, contentDescription = "Share")
+                if (onShare != null) {
+                    IconButton(onClick = onShare) {
+                        Icon(Icons.Default.Share, contentDescription = "Share")
+                    }
                 }
-                IconButton(onClick = onEdit) {
-                    Icon(Icons.Default.Edit, contentDescription = "Edit")
+                if (onEdit != null) {
+                    IconButton(onClick = onEdit) {
+                        Icon(Icons.Default.Edit, contentDescription = "Edit")
+                    }
                 }
                 IconButton(onClick = onDelete) {
                     Icon(Icons.Default.Delete, contentDescription = "Delete")
@@ -381,7 +389,8 @@ fun CardDialog(
                                 email = email,
                                 phone = phone,
                                 customContacts = customContacts,
-                                isFavorite = card?.isFavorite ?: false
+                                isFavorite = card?.isFavorite ?: false,
+                                isFriend = card?.isFriend ?: false
                             )
                         )
                     }) { Text("Save") }
