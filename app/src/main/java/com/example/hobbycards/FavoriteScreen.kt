@@ -39,15 +39,19 @@ fun FavoriteScreen(
             items(cards, key = { it.id }) { card ->
                 CardItem(
                     card = card,
-                    onEdit = {
-                        cardToEdit = card
-                        showDialog = true
-                    },
+                    onEdit = if (!card.isFriend) {
+                        {
+                            cardToEdit = card
+                            showDialog = true
+                        }
+                    } else null,
                     onDelete = { onDeleteCard(card) },
                     onToggleFavorite = {
                         onUpdateCard(card.copy(isFavorite = !card.isFavorite))
                     },
-                    onShare = { cardToShowQR = card }
+                    onShare = if (!card.isFriend) {
+                        { cardToShowQR = card }
+                    } else null
                 )
             }
         }
