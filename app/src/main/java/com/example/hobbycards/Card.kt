@@ -6,9 +6,7 @@ data class Card(
     val id: String = UUID.randomUUID().toString(),
     val name: String,
     val title: String,
-    val email: String,
-    val phone: String,
-    val Contacts: List<Contact> = emptyList(),
+    val contacts: List<Contact> = emptyList(),
     val isFavorite: Boolean = false,
     val isFriend: Boolean = false
 )

@@ -132,13 +132,7 @@ fun QRCodeDialog(
     onShareImage: () -> Unit
 ) {
     val contactInfo = mutableMapOf<String, String>()
-    if (card.phone.isNotBlank()) {
-        contactInfo["phone"] = card.phone
-    }
-    if (card.email.isNotBlank()) {
-        contactInfo["email"] = card.email
-    }
-    card.Contacts.forEach {
+    card.contacts.forEach {
         if (it.label.isNotBlank() && it.value.isNotBlank()) {
             contactInfo[it.label.trim()] = it.value
         }
@@ -214,13 +208,7 @@ fun CardItem(
                 Text(text = card.name, style = MaterialTheme.typography.titleMedium)
                 Text(text = card.title, style = MaterialTheme.typography.bodyMedium)
                 
-                if (card.email.isNotBlank()) {
-                    Text(text = "Email: ${card.email}", style = MaterialTheme.typography.bodySmall)
-                }
-                if (card.phone.isNotBlank()) {
-                    Text(text = "Phone: ${card.phone}", style = MaterialTheme.typography.bodySmall)
-                }
-                card.Contacts.forEach { contact ->
+                card.contacts.forEach { contact ->
                     if (contact.label.isNotBlank() && contact.value.isNotBlank()) {
                         Text(text = "${contact.label}: ${contact.value}", style = MaterialTheme.typography.bodySmall)
                     }
@@ -260,9 +248,7 @@ fun CardDialog(
 ) {
     var name by remember { mutableStateOf(card?.name ?: "") }
     var title by remember { mutableStateOf(card?.title ?: "") }
-    var email by remember { mutableStateOf(card?.email ?: "") }
-    var phone by remember { mutableStateOf(card?.phone ?: "") }
-    var customContacts by remember { mutableStateOf(card?.Contacts ?: emptyList()) }
+    var customContacts by remember { mutableStateOf(card?.contacts ?: emptyList()) }
     
     var isAddingContact by remember { mutableStateOf(false) }
     var newContactLabel by remember { mutableStateOf("") }
@@ -299,20 +285,8 @@ fun CardDialog(
                     label = { Text("Title") },
                     modifier = Modifier.fillMaxWidth()
                 )
-                OutlinedTextField(
-                    value = email,
-                    onValueChange = { email = it },
-                    label = { Text("Email") },
-                    modifier = Modifier.fillMaxWidth()
-                )
-                OutlinedTextField(
-                    value = phone,
-                    onValueChange = { phone = it },
-                    label = { Text("Phone") },
-                    modifier = Modifier.fillMaxWidth()
-                )
 
-                Text("Custom Contacts", style = MaterialTheme.typography.titleMedium)
+                Text("Contacts", style = MaterialTheme.typography.titleMedium)
 
                 customContacts.forEachIndexed { index, contact ->
                     Row(
@@ -346,7 +320,7 @@ fun CardDialog(
                         OutlinedTextField(
                             value = newContactLabel,
                             onValueChange = { newContactLabel = it },
-                            label = { Text("Label (e.g. LinkIn, Instagram...)") },
+                            label = { Text("Label (e.g. Email, Phone, LinkIn...)") },
                             modifier = Modifier.weight(1f),
                             singleLine = true
                         )
@@ -371,7 +345,7 @@ fun CardDialog(
                         onClick = { isAddingContact = true },
                         modifier = Modifier.fillMaxWidth()
                     ) {
-                        Text("Add Custom Contact")
+                        Text("Add Contact Field")
                     }
                 }
 
@@ -386,9 +360,7 @@ fun CardDialog(
                                 id = card?.id ?: UUID.randomUUID().toString(),
                                 name = name,
                                 title = title,
-                                email = email,
-                                phone = phone,
-                                Contacts = customContacts,
+                                contacts = customContacts,
                                 isFavorite = card?.isFavorite ?: false,
                                 isFriend = card?.isFriend ?: false
                             )

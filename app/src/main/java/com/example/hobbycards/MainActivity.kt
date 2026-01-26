@@ -5,6 +5,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Bundle
+import android.util.Log
 import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -161,29 +162,28 @@ fun HomeScreen(
                     val name = map["name"] as? String ?: "Unknown"
                     val title = map["title"] as? String ?: ""
 
-                    val contactsList = map["Contacts"] as? List<Map<String, String>>
-                    val contactMap = contactsList?.firstOrNull() ?: emptyMap()
+                    val rawContactsList = map["Contacts"] as? List<*>
+                    val contactMap = rawContactsList?.firstOrNull() as? Map<*, *> ?: emptyMap<Any?, Any?>()
 
-                    val email = contactMap["email"] ?: ""
-                    val phone = contactMap["phone"] ?: ""
-
-                    val Contacts = contactMap.filterKeys { it != "email" && it != "phone" }
-                        .map { Contact(it.key, it.value) }
+                    val cardContacts = contactMap.entries
+                        .map { 
+                            Contact(
+                                label = it.key?.toString() ?: "", 
+                                value = it.value?.toString() ?: ""
+                            ) 
+                        }
 
                     val scannedCard = Card(
                         name = name,
                         title = title,
-                        email = email,
-                        phone = phone,
-                        Contacts = Contacts,
+                        contacts = cardContacts,
                         isFriend = true
                     )
 
                     onCardScanned(scannedCard)
                     showScanner = false
-                    Toast.makeText(context, "Added ${scannedCard.name}!", Toast.LENGTH_SHORT).show()
                 } catch (e: Exception) {
-                    // Not a valid HobbyCard QR
+                    Log.e("HomeScreen", "Error parsing QR data", e)
                 }
             })
             
@@ -219,13 +219,7 @@ fun HomeScreen(
 
 private fun shareCard(context: Context, card: Card) {
     val contactInfo = mutableMapOf<String, String>()
-    if (card.phone.isNotBlank()) {
-        contactInfo["phone"] = card.phone
-    }
-    if (card.email.isNotBlank()) {
-        contactInfo["email"] = card.email
-    }
-    card.Contacts.forEach {
+    card.contacts.forEach {
         if (it.label.isNotBlank() && it.value.isNotBlank()) {
             contactInfo[it.label.trim()] = it.value
         }
@@ -238,7 +232,7 @@ private fun shareCard(context: Context, card: Card) {
         "title" to card.title
     )
 
-    val gson = GsonBuilder().setPrettyPrinting().create()
+    val gson = GsonBuilder().create()
     val shareText = gson.toJson(exportData)
 
     val sendIntent = Intent().apply {
