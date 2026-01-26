@@ -22,10 +22,6 @@ fun FriendsScreen(
     onShareCard: (Card) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    var showDialog by remember { mutableStateOf(false) }
-    var cardToEdit by remember { mutableStateOf<Card?>(null) }
-    var cardToShowQR by remember { mutableStateOf<Card?>(null) }
-
     Scaffold(
         modifier = modifier
     ) { innerPadding ->
@@ -39,36 +35,14 @@ fun FriendsScreen(
             items(cards, key = { it.id }) { card ->
                 CardItem(
                     card = card,
-                    onEdit = {
-                        cardToEdit = card
-                        showDialog = true
-                    },
+                    onEdit = null, // Hide edit for friends
                     onDelete = { onDeleteCard(card) },
                     onToggleFavorite = {
                         onUpdateCard(card.copy(isFavorite = !card.isFavorite))
                     },
-                    onShare = { cardToShowQR = card }
+                    onShare = null // Hide share for friends
                 )
             }
-        }
-
-        if (showDialog) {
-            CardDialog(
-                card = cardToEdit,
-                onDismiss = { showDialog = false },
-                onSave = { card ->
-                    onUpdateCard(card)
-                    showDialog = false
-                }
-            )
-        }
-
-        cardToShowQR?.let { card ->
-            QRCodeDialog(
-                card = card,
-                onDismiss = { cardToShowQR = null },
-                onShareImage = { onShareCard(card) }
-            )
         }
     }
 }
