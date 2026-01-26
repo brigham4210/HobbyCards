@@ -10,7 +10,7 @@ android {
 
     defaultConfig {
         applicationId = "com.example.hobbycards"
-        minSdk = 34
+        minSdk = 33
         targetSdk = 36
         versionCode = 1
         versionName = "1.0"
@@ -50,6 +50,9 @@ dependencies {
     implementation(libs.androidx.compose.material3)
     implementation(libs.androidx.compose.material3.adaptive.navigation.suite)
     
+    // Add extended icons for QrCodeScanner
+    implementation("androidx.compose.material:material-icons-extended")
+    
     // Lifecycle and Viewmodel
     implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.8.7")
 
@@ -57,6 +60,18 @@ dependencies {
     
     // QR Code Generation
     implementation("com.google.zxing:core:3.5.3")
+
+    // CameraX
+    val camerax_version = "1.4.0"
+    implementation("androidx.camera:camera-core:${camerax_version}")
+    implementation("androidx.camera:camera-camera2:${camerax_version}")
+    implementation("androidx.camera:camera-lifecycle:${camerax_version}")
+    implementation("androidx.camera:camera-video:${camerax_version}")
+    implementation("androidx.camera:camera-view:${camerax_version}")
+    implementation("androidx.camera:camera-extensions:${camerax_version}")
+
+    // Barcode scanning API
+    implementation("com.google.mlkit:barcode-scanning:17.3.0")
 
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.junit)
