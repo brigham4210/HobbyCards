@@ -1,8 +1,10 @@
 package com.example.hobbycards
 
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -37,9 +39,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import com.google.gson.GsonBuilder
 import java.util.UUID
 
 @Composable
@@ -54,6 +58,7 @@ fun ProfileScreen(
 ) {
     var showDialog by remember { mutableStateOf(false) }
     var cardToEdit by remember { mutableStateOf<Card?>(null) }
+    var cardToShowQR by remember { mutableStateOf<Card?>(null) }
 
     Scaffold(
         floatingActionButton = {
@@ -86,7 +91,7 @@ fun ProfileScreen(
                     onToggleFavorite = {
                         onUpdateCard(card.copy(isFavorite = !card.isFavorite))
                     },
-                    onShare = { onShareCard(card) }
+                    onShare = { cardToShowQR = card }
                 )
             }
         }
@@ -104,6 +109,82 @@ fun ProfileScreen(
                     showDialog = false
                 }
             )
+        }
+
+        cardToShowQR?.let { card ->
+            QRCodeDialog(
+                card = card,
+                onDismiss = { cardToShowQR = null },
+                onShareImage = { onShareCard(card) }
+            )
+        }
+    }
+}
+
+@Composable
+fun QRCodeDialog(
+    card: Card,
+    onDismiss: () -> Unit,
+    onShareImage: () -> Unit
+) {
+    val contactInfo = mutableMapOf<String, String>()
+    if (card.phone.isNotBlank()) {
+        contactInfo["phone"] = card.phone
+    }
+    if (card.email.isNotBlank()) {
+        contactInfo["email"] = card.email
+    }
+    card.customContacts.forEach {
+        if (it.label.isNotBlank() && it.value.isNotBlank()) {
+            contactInfo[it.label.trim()] = it.value
+        }
+    }
+
+    val exportData = mapOf(
+        "Contacts" to listOf(contactInfo),
+        "id" to card.id,
+        "name" to card.name,
+        "title" to card.title
+    )
+
+    val gson = GsonBuilder().create()
+    val qrText = gson.toJson(exportData)
+    val qrBitmap = remember(qrText) { QRCodeGenerator.generateQRCode(qrText) }
+
+    Dialog(onDismissRequest = onDismiss) {
+        Surface(
+            shape = MaterialTheme.shapes.medium,
+            tonalElevation = 8.dp
+        ) {
+            Column(
+                modifier = Modifier.padding(16.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(16.dp)
+            ) {
+                Text(text = "Share ${card.name}", style = MaterialTheme.typography.titleLarge)
+                
+                qrBitmap?.let {
+                    Image(
+                        bitmap = it.asImageBitmap(),
+                        contentDescription = "QR Code",
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .aspectRatio(1f)
+                    )
+                }
+
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.End
+                ) {
+                    TextButton(onClick = onShareImage) {
+                        Text("Share Text")
+                    }
+                    TextButton(onClick = onDismiss) {
+                        Text("Close")
+                    }
+                }
+            }
         }
     }
 }

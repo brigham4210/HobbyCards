@@ -6,9 +6,7 @@ plugins {
 
 android {
     namespace = "com.example.hobbycards"
-    compileSdk {
-        version = release(36)
-    }
+    compileSdk = 36
 
     defaultConfig {
         applicationId = "com.example.hobbycards"
@@ -52,10 +50,13 @@ dependencies {
     implementation(libs.androidx.compose.material3)
     implementation(libs.androidx.compose.material3.adaptive.navigation.suite)
     
-    // Add lifecycle-viewmodel-compose dependency
-    implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.8.0")
+    // Lifecycle and Viewmodel
+    implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.8.7")
 
     implementation(libs.gson)
+    
+    // QR Code Generation
+    implementation("com.google.zxing:core:3.5.3")
 
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.junit)

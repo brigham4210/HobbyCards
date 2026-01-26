@@ -24,6 +24,7 @@ fun FavoriteScreen(
 ) {
     var showDialog by remember { mutableStateOf(false) }
     var cardToEdit by remember { mutableStateOf<Card?>(null) }
+    var cardToShowQR by remember { mutableStateOf<Card?>(null) }
 
     Scaffold(
         modifier = modifier
@@ -46,7 +47,7 @@ fun FavoriteScreen(
                     onToggleFavorite = {
                         onUpdateCard(card.copy(isFavorite = !card.isFavorite))
                     },
-                    onShare = { onShareCard(card) }
+                    onShare = { cardToShowQR = card }
                 )
             }
         }
@@ -59,6 +60,14 @@ fun FavoriteScreen(
                     onUpdateCard(card)
                     showDialog = false
                 }
+            )
+        }
+
+        cardToShowQR?.let { card ->
+            QRCodeDialog(
+                card = card,
+                onDismiss = { cardToShowQR = null },
+                onShareImage = { onShareCard(card) }
             )
         }
     }
