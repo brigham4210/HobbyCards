@@ -138,7 +138,7 @@ fun QRCodeDialog(
     if (card.email.isNotBlank()) {
         contactInfo["email"] = card.email
     }
-    card.customContacts.forEach {
+    card.Contacts.forEach {
         if (it.label.isNotBlank() && it.value.isNotBlank()) {
             contactInfo[it.label.trim()] = it.value
         }
@@ -220,7 +220,7 @@ fun CardItem(
                 if (card.phone.isNotBlank()) {
                     Text(text = "Phone: ${card.phone}", style = MaterialTheme.typography.bodySmall)
                 }
-                card.customContacts.forEach { contact ->
+                card.Contacts.forEach { contact ->
                     if (contact.label.isNotBlank() && contact.value.isNotBlank()) {
                         Text(text = "${contact.label}: ${contact.value}", style = MaterialTheme.typography.bodySmall)
                     }
@@ -262,7 +262,7 @@ fun CardDialog(
     var title by remember { mutableStateOf(card?.title ?: "") }
     var email by remember { mutableStateOf(card?.email ?: "") }
     var phone by remember { mutableStateOf(card?.phone ?: "") }
-    var customContacts by remember { mutableStateOf(card?.customContacts ?: emptyList()) }
+    var customContacts by remember { mutableStateOf(card?.Contacts ?: emptyList()) }
     
     var isAddingContact by remember { mutableStateOf(false) }
     var newContactLabel by remember { mutableStateOf("") }
@@ -352,7 +352,7 @@ fun CardDialog(
                         )
                         IconButton(onClick = {
                             if (newContactLabel.isNotBlank()) {
-                                customContacts = customContacts + CustomContact(label = newContactLabel, value = "")
+                                customContacts = customContacts + Contact(label = newContactLabel, value = "")
                                 newContactLabel = ""
                                 isAddingContact = false
                             }
@@ -388,7 +388,7 @@ fun CardDialog(
                                 title = title,
                                 email = email,
                                 phone = phone,
-                                customContacts = customContacts,
+                                Contacts = customContacts,
                                 isFavorite = card?.isFavorite ?: false,
                                 isFriend = card?.isFriend ?: false
                             )

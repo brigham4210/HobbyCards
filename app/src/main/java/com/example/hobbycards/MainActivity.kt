@@ -157,28 +157,28 @@ fun HomeScreen(
                     val gson = Gson()
                     val type = object : TypeToken<Map<String, Any>>() {}.type
                     val map: Map<String, Any> = gson.fromJson(data, type)
-                    
+
                     val name = map["name"] as? String ?: "Unknown"
                     val title = map["title"] as? String ?: ""
-                    
+
                     val contactsList = map["Contacts"] as? List<Map<String, String>>
                     val contactMap = contactsList?.firstOrNull() ?: emptyMap()
-                    
+
                     val email = contactMap["email"] ?: ""
                     val phone = contactMap["phone"] ?: ""
-                    
-                    val customContacts = contactMap.filterKeys { it != "email" && it != "phone" }
-                        .map { CustomContact(it.key, it.value) }
+
+                    val Contacts = contactMap.filterKeys { it != "email" && it != "phone" }
+                        .map { Contact(it.key, it.value) }
 
                     val scannedCard = Card(
                         name = name,
                         title = title,
                         email = email,
                         phone = phone,
-                        customContacts = customContacts,
+                        Contacts = Contacts,
                         isFriend = true
                     )
-                    
+
                     onCardScanned(scannedCard)
                     showScanner = false
                     Toast.makeText(context, "Added ${scannedCard.name}!", Toast.LENGTH_SHORT).show()
@@ -225,7 +225,7 @@ private fun shareCard(context: Context, card: Card) {
     if (card.email.isNotBlank()) {
         contactInfo["email"] = card.email
     }
-    card.customContacts.forEach {
+    card.Contacts.forEach {
         if (it.label.isNotBlank() && it.value.isNotBlank()) {
             contactInfo[it.label.trim()] = it.value
         }
