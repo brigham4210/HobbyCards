@@ -388,11 +388,11 @@ fun CardDialog(
                         }
                     }
                 } else {
-                    Button(
+                    IconButton(
                         onClick = { isAddingContact = true },
-                        modifier = Modifier.fillMaxWidth()
+                        modifier = Modifier.align(Alignment.CenterHorizontally)
                     ) {
-                        Text("Add Contact Field")
+                        Icon(Icons.Default.Add, contentDescription = "Add Contact Field")
                     }
                 }
 
