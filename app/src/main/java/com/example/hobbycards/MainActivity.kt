@@ -13,8 +13,10 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AccountBox
 import androidx.compose.material.icons.filled.AccountCircle
@@ -210,7 +212,9 @@ fun HomeScreen(
                 Icon(
                     imageVector = Icons.Default.QrCodeScanner,
                     contentDescription = "Scan QR Code",
-                    modifier = Modifier.padding(16.dp)
+                    modifier = Modifier.padding(20.dp)
+                        .size(200.dp)
+                        .fillMaxHeight()
                 )
             }
         }
