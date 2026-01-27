@@ -23,10 +23,15 @@ import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card as MaterialCard
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExposedDropdownMenuBox
+import androidx.compose.material3.ExposedDropdownMenuDefaults
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.MenuAnchorType
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
@@ -240,6 +245,7 @@ fun CardItem(
     }
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun CardDialog(
     card: Card?,
@@ -252,6 +258,12 @@ fun CardDialog(
     
     var isAddingContact by remember { mutableStateOf(false) }
     var newContactLabel by remember { mutableStateOf("") }
+
+    val commonLabels = listOf(
+        "Email", "Phone", "LinkedIn", "Instagram", "Facebook", 
+        "X (Twitter)", "Threads", "Snapchat", "TikTok", 
+        "YouTube", "Website", "GitHub", "Discord", "Other"
+    )
 
     Dialog(
         onDismissRequest = onDismiss,
@@ -312,32 +324,67 @@ fun CardDialog(
                 }
 
                 if (isAddingContact) {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
+                    Column(
                         modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
-                        OutlinedTextField(
-                            value = newContactLabel,
-                            onValueChange = { newContactLabel = it },
-                            label = { Text("Label (e.g. Email, Phone, LinkIn...)") },
-                            modifier = Modifier.weight(1f),
-                            singleLine = true
-                        )
-                        IconButton(onClick = {
-                            if (newContactLabel.isNotBlank()) {
-                                customContacts = customContacts + Contact(label = newContactLabel, value = "")
+                        var expanded by remember { mutableStateOf(false) }
+                        
+                        ExposedDropdownMenuBox(
+                            expanded = expanded,
+                            onExpandedChange = { expanded = it },
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            OutlinedTextField(
+                                value = newContactLabel,
+                                onValueChange = { newContactLabel = it },
+                                label = { Text("Select or Type Label") },
+                                trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded) },
+                                colors = ExposedDropdownMenuDefaults.outlinedTextFieldColors(),
+                                modifier = Modifier
+                                    .menuAnchor(MenuAnchorType.PrimaryEditable, true)
+                                    .fillMaxWidth(),
+                                singleLine = true
+                            )
+                            
+                            ExposedDropdownMenu(
+                                expanded = expanded,
+                                onDismissRequest = { expanded = false }
+                            ) {
+                                commonLabels.forEach { label ->
+                                    DropdownMenuItem(
+                                        text = { Text(label) },
+                                        onClick = {
+                                            if (label != "Other") {
+                                                newContactLabel = label
+                                            }
+                                            expanded = false
+                                        }
+                                    )
+                                }
+                            }
+                        }
+
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.End,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            IconButton(onClick = {
+                                if (newContactLabel.isNotBlank()) {
+                                    customContacts = customContacts + Contact(label = newContactLabel, value = "")
+                                    newContactLabel = ""
+                                    isAddingContact = false
+                                }
+                            }) {
+                                Icon(Icons.Default.Check, contentDescription = "Confirm")
+                            }
+                            IconButton(onClick = {
                                 newContactLabel = ""
                                 isAddingContact = false
+                            }) {
+                                Icon(Icons.Default.Close, contentDescription = "Cancel")
                             }
-                        }) {
-                            Icon(Icons.Default.Check, contentDescription = "Confirm")
-                        }
-                        IconButton(onClick = {
-                            newContactLabel = ""
-                            isAddingContact = false
-                        }) {
-                            Icon(Icons.Default.Close, contentDescription = "Cancel")
                         }
                     }
                 } else {
