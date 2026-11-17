@@ -1,11 +1,13 @@
 package com.example.hobbycards
 
 import android.Manifest
+import android.app.Activity
 import android.content.Context
+import android.content.ContextWrapper
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.nfc.NfcAdapter
 import android.os.Bundle
-import android.util.Log
 import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -24,15 +26,18 @@ import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.QrCodeScanner
 import androidx.compose.material3.FloatingActionButton
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteScaffold
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -40,13 +45,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.UiComposable
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.hobbycards.ui.theme.HobbyCardsTheme
-import com.google.gson.Gson
-import com.google.gson.GsonBuilder
-import com.google.gson.reflect.TypeToken
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -154,39 +157,42 @@ fun HomeScreen(
         }
     }
 
+    // While Home is on screen, listen for another phone tapping to share a card.
+    val activity = remember(context) { context.findActivity() }
+    val nfcAdapter = remember(context) { NfcAdapter.getDefaultAdapter(context) }
+    val latestOnCardScanned by rememberUpdatedState(onCardScanned)
+    DisposableEffect(activity, nfcAdapter) {
+        if (activity != null && nfcAdapter != null) {
+            nfcAdapter.enableReaderMode(
+                activity,
+                { tag ->
+                    // Runs on a background thread.
+                    val card = NfcCardReader.readCardJson(tag)?.let { CardShareFormat.fromJson(it) }
+                    activity.runOnUiThread {
+                        if (card != null) {
+                            Toast.makeText(activity, "Got ${card.name}'s card", Toast.LENGTH_SHORT).show()
+                            latestOnCardScanned(card)
+                        } else {
+                            Toast.makeText(activity, "Couldn't read card. Hold phones together a bit longer.", Toast.LENGTH_SHORT).show()
+                        }
+                    }
+                },
+                NfcAdapter.FLAG_READER_NFC_A or NfcAdapter.FLAG_READER_NFC_B or
+                    NfcAdapter.FLAG_READER_SKIP_NDEF_CHECK,
+                null
+            )
+        }
+        onDispose {
+            if (activity != null && nfcAdapter != null) nfcAdapter.disableReaderMode(activity)
+        }
+    }
+
     Box(modifier = modifier.fillMaxSize()) {
         if (showScanner) {
             QRScanner(onScan = { data ->
-                try {
-                    val gson = Gson()
-                    val type = object : TypeToken<Map<String, Any>>() {}.type
-                    val map: Map<String, Any> = gson.fromJson(data, type)
-
-                    val name = map["name"] as? String ?: "Unknown"
-                    val title = map["title"] as? String ?: ""
-
-                    val rawContactsList = map["Contacts"] as? List<*>
-                    val contactMap = rawContactsList?.firstOrNull() as? Map<*, *> ?: emptyMap<Any?, Any?>()
-
-                    val cardContacts = contactMap.entries
-                        .map { 
-                            Contact(
-                                label = it.key?.toString() ?: "", 
-                                value = it.value?.toString() ?: ""
-                            ) 
-                        }
-
-                    val scannedCard = Card(
-                        name = name,
-                        title = title,
-                        contacts = cardContacts,
-                        isFriend = true
-                    )
-
+                CardShareFormat.fromJson(data)?.let { scannedCard ->
                     onCardScanned(scannedCard)
                     showScanner = false
-                } catch (e: Exception) {
-                    Log.e("HomeScreen", "Error parsing QR data", e)
                 }
             })
             
@@ -219,27 +225,25 @@ fun HomeScreen(
                     )
                 }
             }
+
+            Text(
+                text = when {
+                    nfcAdapter == null -> "Scan a friend's QR code"
+                    !nfcAdapter.isEnabled -> "Scan a QR code, or turn on NFC to tap phones"
+                    else -> "Scan a QR code, or tap the back of your phone to a friend's"
+                },
+                style = MaterialTheme.typography.bodyMedium,
+                textAlign = TextAlign.Center,
+                modifier = Modifier
+                    .align(Alignment.Center)
+                    .padding(top = 140.dp, start = 32.dp, end = 32.dp)
+            )
         }
     }
 }
 
 private fun shareCard(context: Context, card: Card) {
-    val contactInfo = mutableMapOf<String, String>()
-    card.contacts.forEach {
-        if (it.label.isNotBlank() && it.value.isNotBlank()) {
-            contactInfo[it.label.trim()] = it.value
-        }
-    }
-
-    val exportData = mapOf(
-        "Contacts" to listOf(contactInfo),
-        "id" to card.id,
-        "name" to card.name,
-        "title" to card.title
-    )
-
-    val gson = GsonBuilder().create()
-    val shareText = gson.toJson(exportData)
+    val shareText = CardShareFormat.toJson(card)
 
     val sendIntent = Intent().apply {
         action = Intent.ACTION_SEND
@@ -248,6 +252,15 @@ private fun shareCard(context: Context, card: Card) {
     }
     val shareIntent = Intent.createChooser(sendIntent, "Share Card")
     context.startActivity(shareIntent)
+}
+
+private fun Context.findActivity(): Activity? {
+    var ctx: Context? = this
+    while (ctx is ContextWrapper) {
+        if (ctx is Activity) return ctx
+        ctx = ctx.baseContext
+    }
+    return null
 }
 
 enum class AppDestinations(

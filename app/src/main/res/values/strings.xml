@@ -1,3 +1,4 @@
 <resources>
     <string name="app_name">HobbyCards</string>
+    <string name="nfc_service_description">Share HobbyCards by tapping phones</string>
 </resources>

@@ -38,6 +38,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -45,10 +46,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
-import com.google.gson.GsonBuilder
 import java.util.UUID
 
 @Composable
@@ -136,22 +137,14 @@ fun QRCodeDialog(
     onDismiss: () -> Unit,
     onShareImage: () -> Unit
 ) {
-    val contactInfo = mutableMapOf<String, String>()
-    card.contacts.forEach {
-        if (it.label.isNotBlank() && it.value.isNotBlank()) {
-            contactInfo[it.label.trim()] = it.value
-        }
+    val qrText = CardShareFormat.toJson(card)
+
+    // While this dialog is open, a friend's phone on the Home screen can tap ours to get the card.
+    DisposableEffect(qrText) {
+        CardHceService.payload = qrText.toByteArray(Charsets.UTF_8)
+        onDispose { CardHceService.payload = null }
     }
 
-    val exportData = mapOf(
-        "Contacts" to listOf(contactInfo),
-        "id" to card.id,
-        "name" to card.name,
-        "title" to card.title
-    )
-
-    val gson = GsonBuilder().create()
-    val qrText = gson.toJson(exportData)
     val qrBitmap = remember(qrText) { QRCodeGenerator.generateQRCode(qrText) }
 
     Dialog(onDismissRequest = onDismiss) {
@@ -175,6 +168,12 @@ fun QRCodeDialog(
                             .aspectRatio(1f)
                     )
                 }
+
+                Text(
+                    text = "Or tap the back of your phone to a friend's. They need HobbyCards open on the Home tab.",
+                    style = MaterialTheme.typography.bodyMedium,
+                    textAlign = TextAlign.Center
+                )
 
                 Row(
                     modifier = Modifier.fillMaxWidth(),
