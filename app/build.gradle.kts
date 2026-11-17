@@ -20,7 +20,9 @@ android {
 
     buildTypes {
         release {
-            isMinifyEnabled = false
+            // R8 strips unused code (e.g. most of material-icons-extended) and resources.
+            isMinifyEnabled = true
+            isShrinkResources = true
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
@@ -66,12 +68,10 @@ dependencies {
     implementation("androidx.camera:camera-core:${camerax_version}")
     implementation("androidx.camera:camera-camera2:${camerax_version}")
     implementation("androidx.camera:camera-lifecycle:${camerax_version}")
-    implementation("androidx.camera:camera-video:${camerax_version}")
     implementation("androidx.camera:camera-view:${camerax_version}")
-    implementation("androidx.camera:camera-extensions:${camerax_version}")
 
-    // Barcode scanning API
-    implementation("com.google.mlkit:barcode-scanning:17.3.0")
+    // Barcode scanning API (unbundled: the model comes from Google Play Services, not the APK)
+    implementation("com.google.android.gms:play-services-mlkit-barcode-scanning:18.3.1")
 
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.junit)
