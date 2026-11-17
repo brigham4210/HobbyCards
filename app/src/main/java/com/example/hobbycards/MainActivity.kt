@@ -25,6 +25,7 @@ import androidx.compose.material.icons.filled.AccountCircle
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.QrCodeScanner
+import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Icon
@@ -124,6 +125,9 @@ fun HobbyCardsApp(
                         onShareCard = { shareCard(context, it) },
                         modifier = Modifier.padding(innerPadding)
                     )
+                }
+                AppDestinations.SETTINGS -> {
+                    SettingsScreen(modifier = Modifier.padding(innerPadding))
                 }
                 AppDestinations.FAVORITES -> {
                     FavoriteScreen(
@@ -271,4 +275,5 @@ enum class AppDestinations(
     FAVORITES("Favorites", Icons.Default.Favorite),
     FRIENDS("Friends", Icons.Default.AccountCircle),
     PROFILE("Profile", Icons.Default.AccountBox),
+    SETTINGS("Settings", Icons.Default.Settings),
 }
