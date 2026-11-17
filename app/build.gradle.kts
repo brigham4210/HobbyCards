@@ -92,9 +92,6 @@ dependencies {
     // Barcode scanning API (unbundled: the model comes from Google Play Services, not the APK)
     implementation("com.google.android.gms:play-services-mlkit-barcode-scanning:18.3.1")
 
-    // Nearby Connections (Bluetooth/Wi-Fi) for bump-to-swap
-    implementation("com.google.android.gms:play-services-nearby:19.3.0")
-
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.espresso.core)
