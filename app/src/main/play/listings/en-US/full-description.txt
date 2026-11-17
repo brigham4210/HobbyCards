@@ -1,0 +1,11 @@
+HobbyCards is a simple way to swap contact info with people you meet at clubs, meetups, conventions and game nights.
+
+Make a card with your name, a title and the contacts you want to share, such as your phone number, email or social handles. When you meet someone, hold your phones together to swap cards over NFC, or show your card as a QR code for them to scan.
+
+• Make as many cards as you like, for different hobbies or groups
+• Swap cards by tapping phones (NFC)
+• Share with a QR code, or send your card as text to any app
+• Keep the cards you receive in Friends, and star the ones you use most
+• No account, no ads, no tracking
+
+Your cards stay on your phone. HobbyCards doesn't use the internet and has no servers, so nothing you enter is ever sent to us.

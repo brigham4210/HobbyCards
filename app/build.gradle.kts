@@ -1,7 +1,10 @@
+import com.github.triplet.gradle.androidpublisher.ReleaseStatus
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.android)
     alias(libs.plugins.kotlin.compose)
+    alias(libs.plugins.play.publisher)
 }
 
 android {
@@ -9,7 +12,8 @@ android {
     compileSdk = 36
 
     defaultConfig {
-        applicationId = "com.example.hobbycards"
+        // Play rejects com.example.*; this ID is permanent once the app is on Play.
+        applicationId = "io.github.brigham4210.hobbycards"
         minSdk = 33
         targetSdk = 36
         // CI passes these from the release tag; local builds use the defaults.
@@ -20,7 +24,8 @@ android {
     }
 
     // Release signing key comes from environment variables (set by the GitHub
-    // release workflow, which makes a throwaway key per build). Without them the release build is unsigned.
+    // release workflow from repo secrets). Play needs every upload signed with this same
+    // upload key. Without them the release build is unsigned.
     val releaseKeystore = System.getenv("HOBBYCARDS_KEYSTORE")
     signingConfigs {
         if (releaseKeystore != null) {
@@ -58,6 +63,16 @@ android {
     buildFeatures {
         compose = true
     }
+}
+
+// Uploads to Google Play (./gradlew publishReleaseBundle). Credentials come from the
+// ANDROID_PUBLISHER_CREDENTIALS env var (the service account JSON), set by CI.
+play {
+    track.set("internal")
+    defaultToAppBundles.set(true)
+    // Play only accepts draft releases until the app has been published once.
+    // Switch to COMPLETED after that so uploads roll out to testers automatically.
+    releaseStatus.set(ReleaseStatus.DRAFT)
 }
 
 dependencies {
