@@ -12,10 +12,26 @@ android {
         applicationId = "com.example.hobbycards"
         minSdk = 33
         targetSdk = 36
-        versionCode = 1
-        versionName = "1.0"
+        // CI passes these from the release tag; local builds use the defaults.
+        versionCode = System.getenv("HOBBYCARDS_VERSION_CODE")?.toIntOrNull() ?: 1
+        versionName = System.getenv("HOBBYCARDS_VERSION_NAME") ?: "1.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+    }
+
+    // Release signing key comes from environment variables (set by the GitHub
+    // release workflow from repo secrets). Without them the release build is unsigned.
+    val releaseKeystore = System.getenv("HOBBYCARDS_KEYSTORE")
+    signingConfigs {
+        if (releaseKeystore != null) {
+            create("release") {
+                storeFile = file(releaseKeystore)
+                storeType = "pkcs12"
+                storePassword = System.getenv("HOBBYCARDS_KEYSTORE_PASSWORD")
+                keyAlias = System.getenv("HOBBYCARDS_KEY_ALIAS")
+                keyPassword = System.getenv("HOBBYCARDS_KEYSTORE_PASSWORD")
+            }
+        }
     }
 
     buildTypes {
@@ -23,6 +39,9 @@ android {
             // R8 strips unused code (e.g. most of material-icons-extended) and resources.
             isMinifyEnabled = true
             isShrinkResources = true
+            if (releaseKeystore != null) {
+                signingConfig = signingConfigs.getByName("release")
+            }
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
