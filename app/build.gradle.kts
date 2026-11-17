@@ -20,7 +20,7 @@ android {
     }
 
     // Release signing key comes from environment variables (set by the GitHub
-    // release workflow from repo secrets). Without them the release build is unsigned.
+    // release workflow, which makes a throwaway key per build). Without them the release build is unsigned.
     val releaseKeystore = System.getenv("HOBBYCARDS_KEYSTORE")
     signingConfigs {
         if (releaseKeystore != null) {
