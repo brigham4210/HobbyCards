@@ -149,6 +149,10 @@ private fun BumpExchangeContent(
         }
     }
 
+    val locationLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestMultiplePermissions()
+    ) { exchange.start() }
+
     val bluetoothOn = remember {
         context.getSystemService(BluetoothManager::class.java)?.adapter?.isEnabled == true
     }
@@ -180,6 +184,15 @@ private fun BumpExchangeContent(
         style = MaterialTheme.typography.titleMedium,
         textAlign = TextAlign.Center,
     )
+    if (exchange.needsLocation) {
+        Button(onClick = {
+            locationLauncher.launch(
+                arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION)
+            )
+        }) { Text("Allow location") }
+    } else if (exchange.failed) {
+        Button(onClick = { exchange.start() }) { Text("Try again") }
+    }
     if (!detector.isAvailable) {
         CenteredMessage("This device has no motion sensor, so use Swap below.")
     }

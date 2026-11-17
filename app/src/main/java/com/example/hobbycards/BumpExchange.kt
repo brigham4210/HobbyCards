@@ -7,6 +7,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import com.google.android.gms.common.api.ApiException
 import com.google.android.gms.nearby.Nearby
 import com.google.android.gms.nearby.connection.AdvertisingOptions
 import com.google.android.gms.nearby.connection.ConnectionInfo
@@ -74,6 +75,9 @@ class BumpExchange(
         private set
     var failed by mutableStateOf(false)
         private set
+    /** Nearby on some devices still requires location permission; the screen asks for it. */
+    var needsLocation by mutableStateOf(false)
+        private set
 
     private var lastLocalBump = 0L
     private val peerBumpAt = mutableMapOf<String, Long>()
@@ -87,7 +91,12 @@ class BumpExchange(
         if (running) return
         running = true
         failed = false
+        needsLocation = false
         status = "Looking for nearby devices…"
+
+        // Clear anything left over from an earlier attempt.
+        client.stopAdvertising()
+        client.stopDiscovery()
 
         client.startAdvertising(
             sessionId, SERVICE_ID, connectionCallback,
@@ -211,8 +220,21 @@ class BumpExchange(
 
     private fun fail(what: String, e: Exception) {
         Log.e(TAG, "Nearby $what failed", e)
+        val code = (e as? ApiException)?.statusCode
+        val detail = e.message.orEmpty()
+        // 8001/8002: already advertising/discovering from an earlier start; not a real problem.
+        if (code == 8001 || code == 8002) return
+        if (!running) return
+
+        stop()
         failed = true
-        status = "Couldn't start nearby search. Make sure Bluetooth and Wi-Fi are on."
+        if (detail.contains("LOCATION", ignoreCase = true)) {
+            needsLocation = true
+            status = "This device's Nearby service needs location permission to find other devices."
+        } else {
+            status = "Couldn't start nearby search. Make sure Bluetooth and Wi-Fi are on.\n" +
+                "(Error: ${detail.ifBlank { code?.toString() ?: e.javaClass.simpleName }})"
+        }
     }
 
     private val discoveryCallback = object : EndpointDiscoveryCallback() {
