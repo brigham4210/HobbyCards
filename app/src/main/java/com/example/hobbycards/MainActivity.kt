@@ -25,6 +25,8 @@ import androidx.compose.material.icons.filled.AccountCircle
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.QrCodeScanner
+import androidx.compose.material.icons.filled.Vibration
+import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Icon
@@ -99,6 +101,7 @@ fun HobbyCardsApp(
             when (currentDestination) {
                 AppDestinations.HOME -> {
                     HomeScreen(
+                        myCards = cards.filter { !it.isFriend },
                         onCardScanned = { newCard ->
                             viewModel.addCard(newCard.copy(isFriend = true))
                             currentDestination = AppDestinations.FRIENDS
@@ -141,11 +144,13 @@ fun HobbyCardsApp(
 
 @Composable
 fun HomeScreen(
+    myCards: List<Card>,
     onCardScanned: (Card) -> Unit,
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
     var showScanner by remember { mutableStateOf(false) }
+    var showBump by rememberSaveable { mutableStateOf(false) }
     
     val launcher = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestPermission()
@@ -185,6 +190,19 @@ fun HomeScreen(
         onDispose {
             if (activity != null && nfcAdapter != null) nfcAdapter.disableReaderMode(activity)
         }
+    }
+
+    if (showBump) {
+        BumpScreen(
+            myCards = myCards,
+            onCardReceived = { card ->
+                showBump = false
+                onCardScanned(card)
+            },
+            onClose = { showBump = false },
+            modifier = modifier,
+        )
+        return
     }
 
     Box(modifier = modifier.fillMaxSize()) {
@@ -237,6 +255,15 @@ fun HomeScreen(
                 modifier = Modifier
                     .align(Alignment.Center)
                     .padding(top = 140.dp, start = 32.dp, end = 32.dp)
+            )
+
+            ExtendedFloatingActionButton(
+                onClick = { showBump = true },
+                icon = { Icon(Icons.Default.Vibration, contentDescription = null) },
+                text = { Text("Bump to swap") },
+                modifier = Modifier
+                    .align(Alignment.Center)
+                    .padding(top = 260.dp)
             )
         }
     }
