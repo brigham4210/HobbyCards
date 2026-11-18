@@ -1,7 +1,7 @@
 # Play Console checklist
 
 Answers for the forms under **Policy → App content** and the other setup pages,
-based on what the app actually does (no internet permission, cards stored in
+based on what the app actually does (no servers of its own, cards stored in
 `cards.json` in app storage, camera for QR scanning via ML Kit, NFC for sharing).
 
 ## Privacy policy

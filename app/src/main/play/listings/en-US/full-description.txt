@@ -8,4 +8,4 @@ Make a card with your name, a title and the contacts you want to share, such as 
 • Keep the cards you receive in Friends, and star the ones you use most
 • No account, no ads, no tracking
 
-Your cards stay on your phone. HobbyCards doesn't use the internet and has no servers, so nothing you enter is ever sent to us.
+Your cards stay on your phone. HobbyCards has no accounts and no servers, so nothing you enter is ever sent to us.
