@@ -6,10 +6,11 @@ based on what the app actually does (no internet permission, cards stored in
 
 ## Privacy policy
 
-URL: `https://brigham4210.github.io/HobbyCards/privacy-policy.html`
+URL: `https://brigham4210.github.io/hobbycards/privacy-policy.html`
 
-Turn on GitHub Pages first: repo **Settings → Pages → Deploy from a branch →
-`main` / `/docs`**.
+Hosted on the public brigham4210.github.io site, since this repo is private.
+`docs/privacy-policy.html` is the source; copy it to `hobbycards/privacy-policy.html`
+in that repo after editing.
 
 ## App access
 
@@ -66,7 +67,7 @@ None of these apply: answer **No** / **My app doesn't provide any financial feat
 
 - App category: **Tools** (or Productivity).
 - Tags: Contacts, Productivity.
-- Contact email: required; use whatever address you want public on the listing.
+- Contact email: brigham4210@gmail.com (same as the privacy policy).
 
 ## Store listing
 
