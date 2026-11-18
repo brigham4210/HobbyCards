@@ -1,0 +1,26 @@
+name: Build
+
+# Checks that the app compiles (debug + minified release) on every push and PR.
+on:
+  push:
+    branches: ['**']
+  pull_request:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      # The repo has no gradle-wrapper.jar, so install Gradle directly.
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.13'
+
+      # Release is built unsigned here; it still runs R8 so keep rules are checked.
+      - run: gradle :app:assembleDebug :app:assembleRelease :app:testDebugUnitTest --no-daemon

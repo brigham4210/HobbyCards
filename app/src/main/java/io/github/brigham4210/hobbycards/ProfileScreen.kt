@@ -1,4 +1,4 @@
-package com.example.hobbycards
+package io.github.brigham4210.hobbycards
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement

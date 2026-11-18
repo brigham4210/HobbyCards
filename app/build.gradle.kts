@@ -8,7 +8,7 @@ plugins {
 }
 
 android {
-    namespace = "com.example.hobbycards"
+    namespace = "io.github.brigham4210.hobbycards"
     compileSdk = 36
 
     defaultConfig {

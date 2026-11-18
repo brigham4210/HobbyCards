@@ -24,8 +24,8 @@
 # Card and Contact are saved to cards.json and read back by reflection, so their
 # field names must survive R8 or saved cards stop loading.
 -keepattributes Signature, *Annotation*, EnclosingMethod, InnerClasses
--keep class com.example.hobbycards.Card { <fields>; <init>(...); }
--keep class com.example.hobbycards.Contact { <fields>; <init>(...); }
+-keep class io.github.brigham4210.hobbycards.Card { <fields>; <init>(...); }
+-keep class io.github.brigham4210.hobbycards.Contact { <fields>; <init>(...); }
 # Keep generic type info for `object : TypeToken<...>() {}`.
 -keep,allowobfuscation,allowshrinking class com.google.gson.reflect.TypeToken
 -keep,allowobfuscation,allowshrinking class * extends com.google.gson.reflect.TypeToken

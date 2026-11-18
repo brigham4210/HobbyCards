@@ -1,4 +1,4 @@
-package com.example.hobbycards.ui.theme
+package io.github.brigham4210.hobbycards.ui.theme
 
 import android.app.Activity
 import android.os.Build

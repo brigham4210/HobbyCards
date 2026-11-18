@@ -1,4 +1,4 @@
-package com.example.hobbycards
+package io.github.brigham4210.hobbycards
 
 import android.nfc.cardemulation.HostApduService
 import android.os.Bundle

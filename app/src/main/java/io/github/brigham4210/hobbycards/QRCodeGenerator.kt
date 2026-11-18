@@ -1,4 +1,4 @@
-package com.example.hobbycards
+package io.github.brigham4210.hobbycards
 
 import android.graphics.Bitmap
 import android.graphics.Color
