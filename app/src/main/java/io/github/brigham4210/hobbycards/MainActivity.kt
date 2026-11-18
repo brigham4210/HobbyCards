@@ -15,10 +15,14 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AccountBox
 import androidx.compose.material.icons.filled.AccountCircle
@@ -209,39 +213,46 @@ fun HomeScreen(
                 Icon(Icons.Default.AccountCircle, contentDescription = "Cancel")
             }
         } else {
-            FloatingActionButton(
-                onClick = {
-                    val permissionCheckResult = ContextCompat.checkSelfPermission(context, Manifest.permission.CAMERA)
-                    if (permissionCheckResult == PackageManager.PERMISSION_GRANTED) {
-                        showScanner = true
-                    } else {
-                        launcher.launch(Manifest.permission.CAMERA)
-                    }
-                },
-                modifier = Modifier.align(Alignment.Center)
+            // Button and hint are stacked so the hint always sits below the button.
+            Column(
+                horizontalAlignment = Alignment.CenterHorizontally,
+                modifier = Modifier
+                    .align(Alignment.Center)
+                    .padding(horizontal = 32.dp)
             ) {
-                BoxWithConstraints {
-                    val iconSize = minOf(maxWidth, maxHeight) * 0.75f
+                FloatingActionButton(
+                    onClick = {
+                        val permissionCheckResult = ContextCompat.checkSelfPermission(context, Manifest.permission.CAMERA)
+                        if (permissionCheckResult == PackageManager.PERMISSION_GRANTED) {
+                            showScanner = true
+                        } else {
+                            launcher.launch(Manifest.permission.CAMERA)
+                        }
+                    },
+                    modifier = Modifier
+                        .fillMaxWidth(0.8f)
+                        .widthIn(max = 360.dp)
+                        .aspectRatio(1f)
+                ) {
                     Icon(
                         imageVector = Icons.Default.QrCodeScanner,
                         contentDescription = "Scan QR Code",
-                        modifier = Modifier.size(iconSize)
+                        modifier = Modifier.fillMaxSize(0.8f)
                     )
                 }
-            }
 
-            Text(
-                text = when {
-                    nfcAdapter == null -> "Scan a friend's QR code"
-                    !nfcAdapter.isEnabled -> "Scan a QR code, or turn on NFC to tap phones"
-                    else -> "Scan a QR code, or tap the back of your phone to a friend's"
-                },
-                style = MaterialTheme.typography.bodyMedium,
-                textAlign = TextAlign.Center,
-                modifier = Modifier
-                    .align(Alignment.Center)
-                    .padding(top = 140.dp, start = 32.dp, end = 32.dp)
-            )
+                Spacer(Modifier.height(24.dp))
+
+                Text(
+                    text = when {
+                        nfcAdapter == null -> "Scan a friend's QR code"
+                        !nfcAdapter.isEnabled -> "Scan a QR code, or turn on NFC to tap phones"
+                        else -> "Scan a QR code, or tap the back of your phone to a friend's"
+                    },
+                    style = MaterialTheme.typography.bodyLarge,
+                    textAlign = TextAlign.Center
+                )
+            }
         }
     }
 }
