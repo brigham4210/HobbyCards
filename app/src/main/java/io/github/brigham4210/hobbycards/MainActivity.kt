@@ -14,6 +14,7 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -62,10 +63,20 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         val repository = CardRepository(this)
         val viewModelFactory = CardViewModelFactory(repository)
+        val settings = AppSettings(this)
 
         setContent {
-            HobbyCardsTheme {
-                HobbyCardsApp(viewModelFactory)
+            val themeMode by settings.themeMode.collectAsState()
+            val dynamicColor by settings.dynamicColor.collectAsState()
+            HobbyCardsTheme(
+                darkTheme = when (themeMode) {
+                    ThemeMode.SYSTEM -> isSystemInDarkTheme()
+                    ThemeMode.LIGHT -> false
+                    ThemeMode.DARK -> true
+                },
+                dynamicColor = dynamicColor
+            ) {
+                HobbyCardsApp(viewModelFactory, settings)
             }
         }
     }
@@ -73,9 +84,8 @@ class MainActivity : ComponentActivity() {
 
 @Composable
 fun HobbyCardsApp(
-    viewModelFactory: CardViewModelFactory = CardViewModelFactory(
-        CardRepository(LocalContext.current)
-    )
+    viewModelFactory: CardViewModelFactory,
+    settings: AppSettings,
 ) {
     var currentDestination by rememberSaveable { mutableStateOf(AppDestinations.HOME) }
     
@@ -131,7 +141,21 @@ fun HobbyCardsApp(
                     )
                 }
                 AppDestinations.SETTINGS -> {
-                    SettingsScreen(modifier = Modifier.padding(innerPadding))
+                    val themeMode by settings.themeMode.collectAsState()
+                    val dynamicColor by settings.dynamicColor.collectAsState()
+                    SettingsScreen(
+                        themeMode = themeMode,
+                        onThemeModeChange = settings::setThemeMode,
+                        dynamicColor = dynamicColor,
+                        onDynamicColorChange = settings::setDynamicColor,
+                        myCardCount = cards.count { !it.isFriend },
+                        friendCardCount = cards.count { it.isFriend },
+                        onExport = viewModel::exportJson,
+                        onImport = viewModel::importJson,
+                        onDeleteFriends = viewModel::deleteFriends,
+                        onDeleteAll = viewModel::deleteAll,
+                        modifier = Modifier.padding(innerPadding)
+                    )
                 }
                 AppDestinations.FAVORITES -> {
                     FavoriteScreen(

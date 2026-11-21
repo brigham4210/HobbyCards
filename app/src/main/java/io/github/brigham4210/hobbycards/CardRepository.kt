@@ -78,6 +78,46 @@ class CardRepository(private val context: Context) {
         }
     }
 
+    /** Every saved card (yours and friends') as JSON, for a backup file. */
+    fun exportJson(): String = gson.toJson(_cards.value)
+
+    /**
+     * Adds the cards from a backup made by [exportJson]. Cards already saved
+     * (same id) are kept as they are. Returns how many were added, or null if
+     * [json] isn't a HobbyCards backup.
+     */
+    suspend fun importJson(json: String): Int? {
+        val imported: List<Card> = try {
+            val type = object : TypeToken<List<Card>>() {}.type
+            gson.fromJson<List<Card>>(json, type)
+        } catch (e: Exception) {
+            return null
+        } ?: return null
+        // Gson ignores Kotlin non-null types, so drop anything missing required fields.
+        @Suppress("SENSELESS_COMPARISON")
+        val valid = imported.filter { it != null && it.id != null && it.name != null }
+            .map { it.copy(title = it.title ?: "", contacts = it.contacts ?: emptyList()) }
+        val existingIds = _cards.value.map { it.id }.toSet()
+        val added = valid.distinctBy { it.id }.filter { it.id !in existingIds }
+        if (added.isNotEmpty()) {
+            val newList = _cards.value + added
+            _cards.value = newList
+            saveCards(newList)
+        }
+        return added.size
+    }
+
+    suspend fun deleteFriends() {
+        val newList = _cards.value.filter { !it.isFriend }
+        _cards.value = newList
+        saveCards(newList)
+    }
+
+    suspend fun deleteAll() {
+        _cards.value = emptyList()
+        saveCards(emptyList())
+    }
+
     suspend fun deleteCard(card: Card) {
         val currentList = _cards.value.toMutableList()
         val index = currentList.indexOfFirst { it.id == card.id }

@@ -26,6 +26,23 @@ class CardViewModel(private val repository: CardRepository) : ViewModel() {
             repository.deleteCard(card)
         }
     }
+
+    fun exportJson(): String = repository.exportJson()
+
+    /** Calls [onDone] with the number of cards added, or null if the file wasn't a backup. */
+    fun importJson(json: String, onDone: (Int?) -> Unit) {
+        viewModelScope.launch {
+            onDone(repository.importJson(json))
+        }
+    }
+
+    fun deleteFriends() {
+        viewModelScope.launch { repository.deleteFriends() }
+    }
+
+    fun deleteAll() {
+        viewModelScope.launch { repository.deleteAll() }
+    }
 }
 
 class CardViewModelFactory(private val repository: CardRepository) : ViewModelProvider.Factory {
